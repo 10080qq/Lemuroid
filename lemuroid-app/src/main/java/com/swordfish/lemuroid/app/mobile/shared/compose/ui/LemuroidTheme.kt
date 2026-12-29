@@ -1,8 +1,12 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import android.content.SharedPreferences
 import android.os.Build
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleDefaults
@@ -13,60 +17,70 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.swordfish.lemuroid.app.utils.android.compose.CenterFocusedItemSpec
-import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
+import com.swordfish.lemuroid.common.preferences.SharedPreferencesHelper
 
 const val THEME_KEY = "app_theme"
 val THEME_VALUES = listOf("neon", "grid", "plain")
-val THEME_NAMES = listOf("霓虹图标格", "封面网格墙", "无主题（原版）")
+val THEME_NAMES = listOf("经典主机", "星云壁纸", "无主题（原版）")
 
-// ④ 霓虹图标格：深蓝黑底 + 青蓝发光
-private val NeonScheme = darkColorScheme(
-    primary = Color(0xFF7BE0D0),
-    onPrimary = Color(0xFF00332F),
-    primaryContainer = Color(0xFF1F4A46),
-    onPrimaryContainer = Color(0xFFA8F2E4),
-    secondary = Color(0xFF9CC9E8),
-    onSecondary = Color(0xFF102A38),
-    secondaryContainer = Color(0xFF23404F),
-    onSecondaryContainer = Color(0xFFC8E6F6),
-    background = Color(0xFF0D1418),
-    onBackground = Color(0xFFE4EFF2),
-    surface = Color(0xFF0D1418),
-    onSurface = Color(0xFFE4EFF2),
-    surfaceVariant = Color(0xFF1B2A31),
-    onSurfaceVariant = Color(0xFFBDD1D8),
-    surfaceContainerLow = Color(0xFF151F24),
-    surfaceContainer = Color(0xFF19242A),
-    surfaceContainerHigh = Color(0xFF223038),
-    outline = Color(0xFF5A7C86),
+val LocalThemeIndex = staticCompositionLocalOf { 0 }
+
+// 主题① 经典主机：复刻参考图 —— 炭灰底、白字、细横线、上下暗带
+private val ClassicScheme = darkColorScheme(
+    primary = Color(0xFFEDEDED),
+    onPrimary = Color(0xFF1B1B1B),
+    primaryContainer = Color(0xFF454545),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFFB8C6C9),
+    onSecondary = Color(0xFF1B1B1B),
+    secondaryContainer = Color(0xFF3D4749),
+    onSecondaryContainer = Color(0xFFE4F0F2),
+    background = Color(0xFF2B2B2B),
+    onBackground = Color(0xFFF2F2F2),
+    surface = Color(0xFF333333),
+    onSurface = Color(0xFFF2F2F2),
+    surfaceVariant = Color(0xFF3E3E3E),
+    onSurfaceVariant = Color(0xFFD8D8D8),
+    surfaceContainerLow = Color(0xFF2F2F2F),
+    surfaceContainer = Color(0xFF363636),
+    surfaceContainerHigh = Color(0xFF414141),
+    outline = Color(0xFF8A8A8A),
 )
 
-// ② 封面网格墙：亮底 + 暖橙高亮，让彩色封面更跳
-private val GridScheme = lightColorScheme(
-    primary = Color(0xFFB44A1E),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFD9C4),
-    onPrimaryContainer = Color(0xFF4A1800),
-    secondary = Color(0xFF6B5B4A),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF2E1D0),
-    onSecondaryContainer = Color(0xFF2A1C10),
-    background = Color(0xFFFBF6F0),
-    onBackground = Color(0xFF241C16),
-    surface = Color(0xFFFBF6F0),
-    onSurface = Color(0xFF241C16),
-    surfaceVariant = Color(0xFFF0E3D4),
-    onSurfaceVariant = Color(0xFF4E4034),
-    surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFF6EDE3),
-    surfaceContainerHigh = Color(0xFFF0E4D6),
-    outline = Color(0xFF9A8876),
+// 主题② 星云壁纸：紫蓝渐变壁纸 + 冷白高亮
+private val WallpaperScheme = darkColorScheme(
+    primary = Color(0xFFC4B2FF),
+    onPrimary = Color(0xFF241653),
+    primaryContainer = Color(0xFF4A3A86),
+    onPrimaryContainer = Color(0xFFEDE6FF),
+    secondary = Color(0xFF8FD8F0),
+    onSecondary = Color(0xFF0A2C3A),
+    secondaryContainer = Color(0xFF2B4E68),
+    onSecondaryContainer = Color(0xFFD5F1FF),
+    background = Color(0xFF191340),
+    onBackground = Color(0xFFF0EDFF),
+    surface = Color(0xFF241C55),
+    onSurface = Color(0xFFF0EDFF),
+    surfaceVariant = Color(0xFF352A70),
+    onSurfaceVariant = Color(0xFFDCD4FF),
+    surfaceContainerLow = Color(0xFF201851),
+    surfaceContainer = Color(0xFF281F60),
+    surfaceContainerHigh = Color(0xFF332876),
+    outline = Color(0xFF8E82C4),
 )
 
 // 全局字号放大一档
@@ -82,22 +96,102 @@ private val BigTypography = Typography(
     labelSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
 )
 
+/** 程序化背景：不需要任何图片文件，随主题一起切换。 */
+@Composable
+private fun ThemeBackdrop(index: Int) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        when (index) {
+            0 -> {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFF1C1C1C), Color(0xFF2B2B2B), Color(0xFF363636), Color(0xFF2E2E2E))
+                    )
+                )
+                val band = size.height * 0.09f
+                drawRect(color = Color(0xFF000000), topLeft = Offset.Zero, size = Size(size.width, band))
+                drawRect(
+                    color = Color(0xFF000000),
+                    topLeft = Offset(0f, size.height - band),
+                    size = Size(size.width, band),
+                )
+                val lineColor = Color(0x44FFFFFF)
+                listOf(0.365f, 0.635f).forEach { f ->
+                    val y = size.height * f
+                    drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1.5f)
+                }
+            }
+            1 -> {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFF120C33), Color(0xFF2A1E63), Color(0xFF4B3A95), Color(0xFF1B1550))
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x55C4A8FF), Color(0x00C4A8FF)),
+                        center = Offset(size.width * 0.24f, size.height * 0.28f),
+                        radius = size.minDimension * 0.62f,
+                    ),
+                    center = Offset(size.width * 0.24f, size.height * 0.28f),
+                    radius = size.minDimension * 0.62f,
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x447FD8F5), Color(0x007FD8F5)),
+                        center = Offset(size.width * 0.82f, size.height * 0.74f),
+                        radius = size.minDimension * 0.55f,
+                    ),
+                    center = Offset(size.width * 0.82f, size.height * 0.74f),
+                    radius = size.minDimension * 0.55f,
+                )
+                val lineColor = Color(0x14FFFFFF)
+                var x = 0f
+                while (x < size.width) {
+                    drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f)
+                    x += 64f
+                }
+                var y = 0f
+                while (y < size.height) {
+                    drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f)
+                    y += 64f
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LemuroidTheme(
     darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val themeState = indexPreferenceState(
-        key = THEME_KEY,
-        default = "neon",
-        values = THEME_VALUES,
-    )
+    val context = LocalContext.current
+    val prefs = remember { SharedPreferencesHelper.getSharedPreferences(context) }
 
+    fun currentIndex(): Int {
+        val stored = prefs.getString(THEME_KEY, THEME_VALUES[0]) ?: THEME_VALUES[0]
+        return THEME_VALUES.indexOf(stored).takeIf { it >= 0 } ?: 0
+    }
+
+    val indexState = remember { mutableStateOf(currentIndex()) }
+
+    DisposableEffect(prefs) {
+        val listener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _: SharedPreferences, key: String? ->
+                if (key == THEME_KEY) {
+                    indexState.value = currentIndex()
+                }
+            }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    val index = indexState.value
     val dynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val colors = when (themeState.value) {
-        0 -> NeonScheme
-        1 -> GridScheme
+    val colors = when (index) {
+        0 -> ClassicScheme
+        1 -> WallpaperScheme
         else -> when {
             dynamicColor && darkTheme -> dynamicDarkColorScheme(LocalContext.current)
             dynamicColor && !darkTheme -> dynamicLightColorScheme(LocalContext.current)
@@ -110,8 +204,12 @@ fun LemuroidTheme(
         CompositionLocalProvider(
             LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingRippleThemeConfiguration,
             LocalBringIntoViewSpec provides CenterFocusedItemSpec,
+            LocalThemeIndex provides index,
         ) {
-            content()
+            Box(modifier = Modifier.fillMaxSize()) {
+                ThemeBackdrop(index)
+                content()
+            }
         }
     }
 }

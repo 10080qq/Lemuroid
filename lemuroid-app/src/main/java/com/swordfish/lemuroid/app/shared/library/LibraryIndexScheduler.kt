@@ -20,13 +20,7 @@ object LibraryIndexScheduler {
     }
 
     fun scheduleCoreUpdate(applicationContext: Context) {
-        WorkManager
-            .getInstance(applicationContext)
-            .beginUniqueWork(
-                CORE_UPDATE_WORK_ID,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
-                OneTimeWorkRequestBuilder<CoreUpdateWork>().build(),
-            ).enqueue()
+        // 内核已内置在 APK 中，永久关闭在线更新
     }
 
     fun cancelLibrarySync(applicationContext: Context) {

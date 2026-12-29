@@ -79,30 +79,6 @@ private fun SettingsScreenContent(
             scanInProgress = scanInProgress,
         )
         GeneralSettings()
-        MiscSettings(
-            indexingInProgress = indexingInProgress,
-            isSaveSyncSupported = state.isSaveSyncSupported,
-            navController = navController,
-        )
-    }
-}
-
-@Composable
-private fun MiscSettings(
-    indexingInProgress: Boolean,
-    isSaveSyncSupported: Boolean,
-    navController: NavController,
-) {
-    LemuroidSettingsGroup(
-        title = { Text(text = stringResource(id = R.string.settings_category_misc)) },
-    ) {
-        LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.settings_title_open_cores_selection)) },
-            subtitle = {
-                Text(text = stringResource(id = R.string.settings_description_open_cores_selection))
-            },
-            onClick = { navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION) },
-        )
     }
 }
 

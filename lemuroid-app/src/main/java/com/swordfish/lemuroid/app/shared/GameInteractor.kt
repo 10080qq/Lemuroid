@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.shared
 
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.UiSounds
 import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
@@ -23,6 +24,7 @@ class GameInteractor(
         if (!ensureNotBusy()) {
             return
         }
+        UiSounds.launch()
         gameLauncher.launchGameAsync(activity.activity(), game, true, useLeanback, onGameLaunched)
     }
 

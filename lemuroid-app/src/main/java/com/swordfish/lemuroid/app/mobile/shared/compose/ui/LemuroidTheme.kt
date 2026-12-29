@@ -31,7 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.swordfish.lemuroid.app.utils.android.compose.CenterFocusedItemSpec
-import com.swordfish.lemuroid.common.preferences.SharedPreferencesHelper
+import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 
 const val THEME_KEY = "app_theme"
 val THEME_VALUES = listOf("neon", "grid", "plain")

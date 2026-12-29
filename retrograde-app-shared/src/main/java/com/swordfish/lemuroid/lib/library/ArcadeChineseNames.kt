@@ -71,6 +71,46 @@ object ArcadeChineseNames {
             "mk" to "真人快打",
             "mk2" to "真人快打2",
             "umk3" to "终极真人快打3",
+            // 街霸 / 卡普空补遗
+            "sf2hf" to "街头霸王2·高分版",
+            "sfa" to "街头霸王ZERO",
+            "sfa2" to "街头霸王ZERO2",
+            "sfa3" to "街头霸王ZERO3",
+            "sfiii3" to "街头霸王3·三度冲击",
+            "ddtod" to "龙与地下城·毁灭之塔",
+            "ddsom" to "龙与地下城·暗黑秘影",
+            "avsp" to "异形对铁血战士",
+            "batcir" to "战斗回路",
+            "pang" to "打砖块·潘",
+            "bublbobl" to "泡泡龙",
+            "rainbowe" to "彩虹岛",
+            "rastan" to "拉斯坦传奇",
+            "arkanoid" to "打砖块",
+            "qbert" to "Q伯特",
+            "frogger" to "青蛙过河",
+            "digdug" to "打空气",
+            "mspacman" to "吃豆人小姐",
+            "dkong" to "大金刚",
+            "dkongjr" to "大金刚Jr",
+            "mario" to "马里奥兄弟",
+            "1943kai" to "1943 改",
+            "19xx" to "19XX 命运之战",
+            "ghouls" to "恶魔战士·大魔界村",
+            "ghoulsu" to "大魔界村",
+            "gng" to "魔界村",
+            "strider" to "出击飞龙",
+            "fcrash" to "快打旋风·复仇",
+            "ffight" to "快打旋风",
+            "kof10th" to "拳皇10周年",
+            "kof2k2" to "拳皇2002",
+            "kof2k3" to "拳皇2003",
+            "svc" to "SNK对卡普空",
+            "sengoku3" to "战国传承3",
+            "spinmaster" to "顶尖猎人",
+            "maglord" to "魔鬼领主",
+            "nemo" to "小尼摩梦境大冒险",
+            "tpgolf" to "顶尖高尔夫",
+            "mslug6" to "合金弹头6",
         )
 
     fun displayName(
@@ -78,7 +118,16 @@ object ArcadeChineseNames {
         systemId: String,
     ): String {
         if (systemId != "fbneo" && systemId != "mame2003plus") return fileName
-        val key = fileName.substringBeforeLast('.').lowercase()
-        return names[key] ?: fileName
+        val raw = fileName.substringBeforeLast('.').lowercase()
+        val key = raw
+            .replace(Regex("[()\[\]\\s_.-]"), "")
+            .removeSuffix("zip")
+            .removeSuffix("world")
+            .removeSuffix("usa")
+            .removeSuffix("japan")
+            .removeSuffix("europe")
+            .removeSuffix("u")
+            .removeSuffix("j")
+        return names[key] ?: names[raw] ?: fileName
     }
 }

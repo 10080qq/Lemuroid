@@ -8,5 +8,4 @@ object UiSounds {
 
     fun tap() = tone.startTone(ToneGenerator.TONE_PROP_BEEP, 55)
     fun confirm() = tone.startTone(ToneGenerator.TONE_PROP_ACK, 90)
-    fun launch() = tone.startTone(ToneGenerator.TONE_PROP_PROMPT, 110)
-}
+    fun launch() = tone.startTone(ToneGenerator.TONE_PROP_PROMPT, 110

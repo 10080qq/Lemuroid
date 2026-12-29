@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.UiSounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -236,7 +237,7 @@ class MainActivity :
             }
 
         NavigationSuiteScaffold(
-            modifier = Modifier.onPreviewKeyEvent { handleTabInput(it, currentRoute, navController) },
+            modifier = Modifier.onPreviewKeyEvent { UiSounds.tap(); handleTabInput(it, currentRoute, navController) },
             navigationSuiteType = navigationSuiteType,
             navigationItemVerticalArrangement = Arrangement.Center,
             navigationSuiteColors = NavigationSuiteDefaults.colors(

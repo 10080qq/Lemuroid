@@ -1028,16 +1028,10 @@ data class GameSystem(
                                     ExposedSetting(
                                         "desmume_screens_layout",
                                         R.string.setting_desmume_screens_layout,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "top/bottom",
-                                                R.string.value_desmume_screens_layout_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "left/right",
-                                                R.string.value_desmume_screens_layout_leftright,
-                                            ),
-                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "desmume_hybrid_layout_scale",
+                                        R.string.setting_desmume_hybrid_layout_scale,
                                     ),
                                     ExposedSetting(
                                         "desmume_frameskip",
@@ -1061,16 +1055,6 @@ data class GameSystem(
                                     ExposedSetting(
                                         "melonds_screen_layout1",
                                         R.string.setting_melonds_screen_layout,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "top-bottom",
-                                                R.string.value_melonds_screen_layout_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "left-right",
-                                                R.string.value_melonds_screen_layout_leftright,
-                                            ),
-                                        ),
                                     ),
                                     ExposedSetting(
                                         "melonds_mic_input",

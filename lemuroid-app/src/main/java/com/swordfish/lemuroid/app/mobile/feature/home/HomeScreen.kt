@@ -83,7 +83,7 @@ fun HomeScreen(
     LemuroidScaffold(
         modifier = modifier,
         navController = navController,
-        title = { Text(stringResource(R.string.title_home)) },
+        title = { },
         actions = commonActions,
         content = { paddingValues ->
             HomeScreenContent(

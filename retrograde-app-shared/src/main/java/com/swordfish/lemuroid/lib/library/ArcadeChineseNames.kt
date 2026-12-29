@@ -120,7 +120,7 @@ object ArcadeChineseNames {
         if (systemId != "fbneo" && systemId != "mame2003plus") return fileName
         val raw = fileName.substringBeforeLast('.').lowercase()
         val key = raw
-            .replace(Regex("[()\[\]\\s_.-]"), "")
+            .replace(Regex("[()\\[\\]\\s_.-]"), "")
             .removeSuffix("zip")
             .removeSuffix("world")
             .removeSuffix("usa")

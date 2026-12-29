@@ -27,7 +27,7 @@ class SettingsManager(
     suspend fun screenFilter() =
         stringPreference(
             R.string.pref_key_shader_filter,
-            context.resources.getStringArray(R.array.pref_key_shader_filter_values).first(),
+            "smooth",
         )
 
     suspend fun hdMode() = booleanPreference(R.string.pref_key_hd_mode, false)

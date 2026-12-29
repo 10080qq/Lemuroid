@@ -983,7 +983,7 @@ data class GameSystem(
                             scanByFileName = false,
                             scanByUniqueExtension = false,
                             scanByPathAndFileName = true,
-                            scanByPathAndSupportedExtensions = false,
+                            scanByPathAndSupportedExtensions = true,
                         ),
                 ),
                 GameSystem(
@@ -1012,7 +1012,7 @@ data class GameSystem(
                             scanByFileName = false,
                             scanByUniqueExtension = false,
                             scanByPathAndFileName = true,
-                            scanByPathAndSupportedExtensions = false,
+                            scanByPathAndSupportedExtensions = true,
                         ),
                 ),
                 GameSystem(
@@ -1045,6 +1045,7 @@ data class GameSystem(
                                     CoreVariable("desmume_pointer_type", "touch"),
                                     CoreVariable("desmume_frameskip", "1"),
                                     CoreVariable("desmume_hybrid_layout_scale", "3"),
+                                    CoreVariable("desmume_screens_layout", "hybrid/top"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(
@@ -1098,6 +1099,7 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("melonds_number_of_screen_layouts", "1"),
+                                    CoreVariable("melonds_screen_layout1", "hybrid-top"),
                                     CoreVariable("melonds_touch_mode", "Touch"),
                                     CoreVariable("melonds_threaded_renderer", "enabled"),
                                 ),

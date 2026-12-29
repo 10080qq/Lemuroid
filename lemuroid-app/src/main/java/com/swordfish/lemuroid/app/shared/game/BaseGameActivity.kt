@@ -37,6 +37,7 @@ import com.swordfish.lemuroid.common.kotlin.serializable
 import com.swordfish.lemuroid.common.preferences.SharedPreferencesProvider
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.game.GameLoader
+import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.ExposedSetting
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
@@ -297,7 +298,42 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         baseGameScreenViewModel.toggleFastForward()
     }
 
+    private var lastLayoutSwitchTime = 0L
+
+    /** NDS：两个摇杆键（L3/R3）或摇杆推到底，切换「双屏等大 / 主屏全屏＋副屏缩小」。 */
+    private fun toggleNdsLayout() {
+        if (system.id.dbname != "nds") return
+        lifecycleScope.launch {
+            val isMelonds = systemCoreConfig.coreID.coreName == CoreID.MELONDS.coreName
+            val optionKey = if (isMelonds) "melonds_screen_layout1" else "desmume_screens_layout"
+            val equal = if (isMelonds) "top-bottom" else "top/bottom"
+            val hybrid = if (isMelonds) "hybrid-top" else "hybrid/top"
+            val prefKey = CoreVariablesManager.computeSharedPreferenceKey(optionKey, system.id.dbname)
+            val prefs = sharedPreferences.get()
+            val current = prefs.getString(prefKey, equal) ?: equal
+            val next = if (current == hybrid) equal else hybrid
+            prefs.edit().putString(prefKey, next).apply()
+            baseGameScreenViewModel.updateCoreVariables()
+        }
+    }
+
+    private fun handleLayoutStick(event: MotionEvent) {
+        if (system.id.dbname != "nds") return
+        val amount = maxOf(
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_X)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_Y)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_RX)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_RY)),
+        )
+        if (amount < 0.95f) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastLayoutSwitchTime < 800L) return
+        lastLayoutSwitchTime = now
+        toggleNdsLayout()
+    }
+
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        handleLayoutStick(event)
         val handled = baseGameScreenViewModel.sendMotionEvent(event)
         if (handled) {
             return true
@@ -309,6 +345,10 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_THUMBL || keyCode == KeyEvent.KEYCODE_BUTTON_THUMBR) {
+            if (event.repeatCount == 0) toggleNdsLayout()
+            return true
+        }
         val handled = baseGameScreenViewModel.sendKeyEvent(keyCode, event)
         if (handled) {
             return true

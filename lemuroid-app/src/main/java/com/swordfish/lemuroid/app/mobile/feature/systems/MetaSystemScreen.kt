@@ -15,7 +15,10 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.layout.LazyWeightedVerticalGrid
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.ConsoleArt
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSystemCard
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalConsoleArt
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.UiSounds
 import com.swordfish.lemuroid.app.shared.systems.MetaSystemInfo
 
 @Composable
@@ -26,6 +29,7 @@ fun MetaSystemsScreen(
     viewModel: MetaSystemsViewModel,
 ) {
     val metaSystems = viewModel.availableMetaSystems.collectAsState(emptyList())
+    val consoleArt = LocalConsoleArt.current
     LemuroidScaffold(
         modifier = modifier,
         navController = navController,
@@ -35,7 +39,12 @@ fun MetaSystemsScreen(
             MetaSystemsScreenContent(
                 modifier = Modifier.padding(padding),
                 metaSystems = metaSystems.value,
-                onSystemClicked = { navController.navigate("systems/${it.metaSystem.name}") },
+                onSystemClicked = {
+                    // 换模拟器/平台时，主题背景里的主机产品图同步切换
+                    consoleArt.value = ConsoleArt.from(it.metaSystem.name)
+                    UiSounds.tap()
+                    navController.navigate("systems/${it.metaSystem.name}")
+                },
             )
         },
     )

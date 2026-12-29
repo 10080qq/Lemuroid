@@ -133,14 +133,6 @@ private fun ContextActionContent(
             )
         }
 
-        ContextActionEntry(
-            label = stringResource(R.string.game_context_menu_edit),
-            icon = Icons.Default.Edit,
-            onClick = {
-                onEditGame(selectedGame)
-                selectedGameState.value = null
-            },
-        )
     }
 }
 

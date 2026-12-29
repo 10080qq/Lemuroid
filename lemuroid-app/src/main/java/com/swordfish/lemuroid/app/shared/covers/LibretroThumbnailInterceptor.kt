@@ -5,26 +5,21 @@ import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import java.io.IOException
 
 class LibretroThumbnailInterceptor : Interceptor {
     private val converter = ThumbnailConverter()
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
-        val fallbackUrls = libretroMirrors(request.url) ?: return chain.proceed(request)
-
-        for (url in listOf(request.url) + fallbackUrls.dropLast(1)) {
-            val response = try {
-                chain.proceed(request.newBuilder().url(url).build())
-            } catch (error: IOException) {
-                if (chain.call().isCanceled()) throw error
-                continue
-            }
-            if (response.isSuccessful) return toJpeg(response)
-            response.close()
-        }
-        return toJpeg(chain.proceed(request.newBuilder().url(fallbackUrls.last()).build()))
+        // 纯单机：封面一律走本地占位图，不发起任何网络请求。
+        // 避免缺少 INTERNET 权限时 OkHttp 抛异常，也去掉联网封面的等待。
+        return Response
+            .Builder()
+            .request(chain.request())
+            .protocol(okhttp3.Protocol.HTTP_1_1)
+            .code(404)
+            .message("Offline only")
+            .body("".toByteArray().toResponseBody(null))
+            .build()
     }
 
     private fun toJpeg(response: Response): Response {

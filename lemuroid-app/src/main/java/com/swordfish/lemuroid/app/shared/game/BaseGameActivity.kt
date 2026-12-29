@@ -249,4 +249,264 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         overrideMenuOpenTransition()
     }
 
-    protected open fun overrideMenuOpenTransition
+    protected open fun overrideMenuOpenTransition() {
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+    }
+
+    protected abstract fun getDialogClass(): Class<out Activity>
+
+    private suspend fun getCoreOptions(): List<CoreOption> =
+        LibretroDroidSession
+            .getVariables()
+            .mapNotNull {
+                val coreOptionResult =
+                    runCatching {
+                        CoreOption.fromLibretroDroidVariable(it)
+                    }
+                coreOptionResult.getOrNull()
+            }
+
+    private suspend fun initializeViewModelsEffectsFlow() {
+        baseGameScreenViewModel
+            .getSideEffects()
+            .collect {
+                when (it) {
+                    is GameViewModelSideEffects.UiEffect.ShowMenu ->
+                        displayOptionsDialog(
+                            it.currentTiltConfiguration,
+                            it.tiltConfigurations,
+                        )
+                    is GameViewModelSideEffects.UiEffect.ShowToast -> displayToast(it.message)
+                    is GameViewModelSideEffects.UiEffect.SuccessfulFinish -> performSuccessfulActivityFinish()
+                    is GameViewModelSideEffects.UiEffect.FailureFinish -> performErrorFinish(it.message)
+                    is GameViewModelSideEffects.UiEffect.SaveQuickSave -> performSaveQuickSave()
+                    is GameViewModelSideEffects.UiEffect.LoadQuickSave -> performLoadQuickSave()
+                    is GameViewModelSideEffects.UiEffect.ToggleFastForward -> performToggleFastForward()
+                }
+            }
+    }
+
+    private fun performSaveQuickSave() {
+        baseGameScreenViewModel.saveQuickSave()
+    }
+
+    private fun performLoadQuickSave() {
+        baseGameScreenViewModel.loadQuickSave()
+    }
+
+    private fun performToggleFastForward() {
+        baseGameScreenViewModel.toggleFastForward()
+    }
+
+    private var lastLayoutSwitchTime = 0L
+
+    /** NDS：两个摇杆键（L3/R3）或摇杆推到底，切换「双屏上下充填 / 主屏全屏＋副屏缩一角」。 */
+    private fun toggleNdsLayout() {
+        if (system.id.dbname != "nds") return
+        lifecycleScope.launch {
+            val isMelonds = systemCoreConfig.coreID.coreName == CoreID.MELONDS.coreName
+            val optionKey = if (isMelonds) "melonds_screen_layout1" else "desmume_screens_layout"
+            val equal = if (isMelonds) "top-bottom" else "top/bottom"
+            val hybrid = if (isMelonds) "hybrid-top" else "hybrid/top"
+            val prefKey = CoreVariablesManager.computeSharedPreferenceKey(optionKey, system.id.dbname)
+            val prefs = sharedPreferences.get()
+            val current = prefs.getString(prefKey, hybrid) ?: hybrid
+            val next = if (current == hybrid) equal else hybrid
+            prefs.edit().putString(prefKey, next).apply()
+            baseGameScreenViewModel.updateCoreVariables()
+        }
+    }
+
+    private fun handleLayoutStick(event: MotionEvent) {
+        if (system.id.dbname != "nds") return
+        val amount = maxOf(
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_X)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_Y)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_RX)),
+            kotlin.math.abs(event.getAxisValue(MotionEvent.AXIS_RY)),
+        )
+        if (amount < 0.95f) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastLayoutSwitchTime < 800L) return
+        lastLayoutSwitchTime = now
+        toggleNdsLayout()
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        handleLayoutStick(event)
+        val handled = baseGameScreenViewModel.sendMotionEvent(event)
+        if (handled) {
+            return true
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_THUMBL || keyCode == KeyEvent.KEYCODE_BUTTON_THUMBR) {
+            if (event.repeatCount == 0) toggleNdsLayout()
+            return true
+        }
+        val handled = baseGameScreenViewModel.sendKeyEvent(keyCode, event)
+        if (handled) {
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        val handled = baseGameScreenViewModel.sendKeyEvent(keyCode, event)
+        if (handled) {
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    private fun performSuccessfulActivityFinish() {
+        val resultIntent =
+            Intent().apply {
+                putExtra(PLAY_GAME_RESULT_SESSION_DURATION, System.currentTimeMillis() - startGameTime)
+                putExtra(PLAY_GAME_RESULT_GAME, intent.getSerializableExtra(EXTRA_GAME))
+                putExtra(PLAY_GAME_RESULT_LEANBACK, intent.getBooleanExtra(EXTRA_LEANBACK, false))
+            }
+
+        setResult(RESULT_OK, resultIntent)
+        finishAndExitProcess()
+    }
+
+    private fun performErrorFinish(message: String) {
+        val resultIntent =
+            Intent().apply {
+                putExtra(PLAY_GAME_RESULT_ERROR, message)
+            }
+
+        setResult(RESULT_ERROR, resultIntent)
+        finishAndExitProcess()
+    }
+
+    private fun finishAndExitProcess() {
+        onFinishTriggered()
+        finish()
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+    }
+
+    open fun onFinishTriggered() {
+        finishTriggered = true
+    }
+
+    override fun onStop() {
+        if (!finishTriggered && !isFinishing && !isChangingConfigurations) {
+            baseGameScreenViewModel.requestBackgroundSave()
+        }
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!isChangingConfigurations) {
+            GameService.requestTermination()
+        }
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == DIALOG_REQUEST) {
+            Timber.i("Game menu dialog response: ${data?.extras.dump()}")
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_RESET, false) == true) {
+                baseGameScreenViewModel.reset()
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_SAVE) == true) {
+                baseGameScreenViewModel.saveSlot(data.getIntExtra(GameMenuContract.RESULT_SAVE, 0))
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_LOAD) == true) {
+                baseGameScreenViewModel.loadSlot(data.getIntExtra(GameMenuContract.RESULT_LOAD, 0))
+            }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_QUIT, false) == true) {
+                baseGameScreenViewModel.requestFinish()
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_CHANGE_DISK) == true) {
+                val index = data.getIntExtra(GameMenuContract.RESULT_CHANGE_DISK, 0)
+                lifecycleScope.launch { LibretroDroidSession.changeDisk(index) }
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_AUDIO) == true) {
+                LibretroDroidSession.audioEnabled =
+                    data.getBooleanExtra(
+                        GameMenuContract.RESULT_ENABLE_AUDIO,
+                        true,
+                    )
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_FAST_FORWARD) == true) {
+                val fastForwardEnabled =
+                    data.getBooleanExtra(
+                        GameMenuContract.RESULT_ENABLE_FAST_FORWARD,
+                        false,
+                    )
+                LibretroDroidSession.frameSpeed = if (fastForwardEnabled) 2 else 1
+            }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, false) == true) {
+                baseGameScreenViewModel.showEditControls(true)
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_CHANGE_TILT_CONFIG) == true) {
+                val tiltConfig = data.serializable<TiltConfiguration>(GameMenuContract.RESULT_CHANGE_TILT_CONFIG)
+                baseGameScreenViewModel.changeTiltConfiguration(tiltConfig!!)
+            }
+        }
+    }
+
+    companion object {
+        const val DIALOG_REQUEST = 100
+
+        private const val EXTRA_GAME = "GAME"
+        private const val EXTRA_LOAD_SAVE = "LOAD_SAVE"
+        private const val EXTRA_LEANBACK = "LEANBACK"
+        private const val EXTRA_SYSTEM_CORE_CONFIG = "EXTRA_SYSTEM_CORE_CONFIG"
+
+        const val REQUEST_PLAY_GAME = 1001
+        const val PLAY_GAME_RESULT_SESSION_DURATION = "PLAY_GAME_RESULT_SESSION_DURATION"
+        const val PLAY_GAME_RESULT_GAME = "PLAY_GAME_RESULT_GAME"
+        const val PLAY_GAME_RESULT_LEANBACK = "PLAY_GAME_RESULT_LEANBACK"
+        const val PLAY_GAME_RESULT_ERROR = "PLAY_GAME_RESULT_ERROR"
+
+        const val RESULT_ERROR = Activity.RESULT_FIRST_USER + 2
+        const val RESULT_UNEXPECTED_ERROR = Activity.RESULT_FIRST_USER + 3
+
+        fun launchGame(
+            activity: Activity,
+            systemCoreConfig: SystemCoreConfig,
+            game: Game,
+            loadSave: Boolean,
+            useLeanback: Boolean,
+        ) {
+            val gameActivity =
+                if (useLeanback) {
+                    TVGameActivity::class.java
+                } else {
+                    GameActivity::class.java
+                }
+            activity.startActivityForResult(
+                Intent(activity, gameActivity).apply {
+                    putExtra(EXTRA_GAME, game)
+                    putExtra(EXTRA_LOAD_SAVE, loadSave)
+                    putExtra(EXTRA_LEANBACK, useLeanback)
+                    putExtra(EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
+                },
+                REQUEST_PLAY_GAME,
+                ActivityOptions
+                    .makeCustomAnimation(
+                        activity,
+                        android.R.anim.fade_in,
+                        android.R.anim.fade_out,
+                    ).toBundle(),
+            )
+        }
+    }
+}

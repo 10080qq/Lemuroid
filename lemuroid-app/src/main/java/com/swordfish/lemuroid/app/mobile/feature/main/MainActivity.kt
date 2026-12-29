@@ -229,4 +229,343 @@ class MainActivity :
             mainViewModel.refreshSaveSyncEnabled()
         }
 
-        val navigationSuiteT
+        val navigationSuiteType =
+            when (LocalConfiguration.current.orientation) {
+                Configuration.ORIENTATION_LANDSCAPE -> NavigationSuiteType.NavigationRail
+                else -> NavigationSuiteType.NavigationBar
+            }
+
+        NavigationSuiteScaffold(
+            modifier = Modifier.onPreviewKeyEvent { UiSounds.tap(); handleTabInput(it, currentRoute, navController) },
+            navigationSuiteType = navigationSuiteType,
+            navigationItemVerticalArrangement = Arrangement.Center,
+            navigationSuiteColors = NavigationSuiteDefaults.colors(
+                navigationBarContainerColor = BottomAppBarDefaults.containerColor,
+                navigationRailContainerColor = BottomAppBarDefaults.containerColor,
+            ),
+            navigationItems = {
+                FocusRestore(selectFocusKey = { currentRoute.root.route }) {
+                    val focusModifier = Modifier.restoreFocusOnEnter().focusGroup()
+                    if (navigationSuiteType == NavigationSuiteType.NavigationBar) {
+                        Row(modifier = focusModifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            MainNavigationBar(currentRoute, navController, navigationSuiteType)
+                        }
+                    } else {
+                        Column(modifier = focusModifier) {
+                            MainNavigationBar(currentRoute, navController, navigationSuiteType)
+                        }
+                    }
+                }
+            },
+        ) {
+            val commonActions: @Composable RowScope.() -> Unit = {
+                if (mainUIState.saveSyncEnabled) {
+                    LemuroidActionSync(
+                        onClick = { SaveSyncWork.enqueueManualWork(applicationContext) },
+                        enabled = !mainUIState.operationInProgress,
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                NavHost(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    navController = navController,
+                    startDestination = MainRoute.HOME.route,
+                    enterTransition = { lemuroidNavigationEnterTransition },
+                    exitTransition = { lemuroidNavigationExitTransition },
+                ) {
+                    composable(MainRoute.HOME) {
+                        HomeScreen(
+                            navController = navController,
+                            commonActions = commonActions,
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        HomeViewModel.Factory(
+                                            applicationContext,
+                                            retrogradeDb,
+                                            coresSelection,
+                                            mainViewModel.gameLaunches,
+                                        ),
+                                ),
+                            onGameClick = onGameClick,
+                            onGameLongClick = onGameLongClick,
+                            onOpenCoreSelection = { navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION) },
+                        )
+                    }
+                    composable(MainRoute.FAVORITES) {
+                        FavoritesScreen(
+                            navController = navController,
+                            commonActions = commonActions,
+                            viewModel =
+                                viewModel(
+                                    factory = FavoritesViewModel.Factory(retrogradeDb),
+                                ),
+                            onGameClick = onGameClick,
+                            onGameLongClick = onGameLongClick,
+                        )
+                    }
+                    composable(MainRoute.SEARCH) { entry ->
+                        SearchScreen(
+                            navController = navController,
+                            commonActions = commonActions,
+                            viewModel =
+                                viewModel(
+                                    factory = SearchViewModel.Factory(retrogradeDb, entry.savedStateHandle),
+                                ),
+                            onGameClick = onGameClick,
+                            onGameLongClick = onGameLongClick,
+                            onGameFavoriteToggle = onGameFavoriteToggle,
+                        )
+                    }
+                    composable(MainRoute.SYSTEMS) {
+                        MetaSystemsScreen(
+                            commonActions = commonActions,
+                            navController = navController,
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        MetaSystemsViewModel.Factory(
+                                            retrogradeDb,
+                                            applicationContext,
+                                        ),
+                                ),
+                        )
+                    }
+                    composable(MainRoute.SYSTEM_GAMES) { entry ->
+                        val metaSystemId = entry.arguments?.getString("metaSystemId")
+                        GamesScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        GamesViewModel.Factory(
+                                            retrogradeDb,
+                                            MetaSystemID.valueOf(metaSystemId!!),
+                                        ),
+                                ),
+                            onGameClick = onGameClick,
+                            onGameLongClick = onGameLongClick,
+                            onGameFavoriteToggle = onGameFavoriteToggle,
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS) {
+                        SettingsScreen(
+                            commonActions = commonActions,
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        SettingsViewModel.Factory(
+                                            applicationContext,
+                                            settingsInteractor,
+                                            saveSyncManager,
+                                            FlowSharedPreferences(
+                                                SharedPreferencesHelper.getLegacySharedPreferences(
+                                                    applicationContext,
+                                                ),
+                                            ),
+                                        ),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS_ADVANCED) {
+                        AdvancedSettingsScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        AdvancedSettingsViewModel.Factory(
+                                            applicationContext,
+                                            settingsInteractor,
+                                        ),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS_BIOS) {
+                        BiosScreen(
+                            viewModel =
+                                viewModel(
+                                    factory = BiosSettingsViewModel.Factory(biosManager),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS_CORES_SELECTION) {
+                        CoresSelectionScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        CoresSelectionViewModel.Factory(
+                                            applicationContext,
+                                            coresSelection,
+                                        ),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS_INPUT_DEVICES) {
+                        InputDevicesSettingsScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        InputDevicesSettingsViewModel.Factory(
+                                            applicationContext,
+                                            inputDeviceManager,
+                                        ),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    composable(MainRoute.SETTINGS_SAVE_SYNC) {
+                        SaveSyncSettingsScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        SaveSyncSettingsViewModel.Factory(
+                                            application,
+                                            saveSyncManager,
+                                        ),
+                                ),
+                            navController = navController,
+                        )
+                    }
+                    dialog(MainRoute.EDIT_GAME) { entry ->
+                        EditGameScreen(
+                            viewModel =
+                                viewModel(
+                                    factory =
+                                        EditGameViewModel.Factory(
+                                            savedState = entry.savedStateHandle,
+                                            game =
+                                                Json.decodeFromString(
+                                                    Game.serializer(),
+                                                    checkNotNull(entry.arguments?.getString("game")),
+                                                ),
+                                            library = lemuroidLibrary,
+                                            provider = libretroMetadataProvider,
+                                        ),
+                                ),
+                            onDismiss = { navController.popBackStack() },
+                        )
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = mainUIState.backgroundOperation != null,
+                    enter = slideInVertically { it } + expandVertically(expandFrom = Alignment.Bottom),
+                    exit = slideOutVertically { it } + shrinkVertically(shrinkTowards = Alignment.Bottom),
+                ) {
+                    MainBackgroundOperationPanel(
+                        operation = mainUIState.backgroundOperation,
+                        onAction = mainViewModel::onBackgroundOperationAction,
+                    )
+                }
+            }
+        }
+
+        MainGameContextActions(
+            selectedGameState = selectedGameState,
+            shortcutSupported = gameInteractor.supportShortcuts(),
+            onGamePlay = { gameInteractor.onGamePlay(it) },
+            onGameRestart = { gameInteractor.onGameRestart(it) },
+            onFavoriteToggle = { game: Game, isFavorite: Boolean ->
+                gameInteractor.onFavoriteToggle(game, isFavorite)
+            },
+            onCreateShortcut = { gameInteractor.onCreateShortcut(it) },
+            onEditGame = { game ->
+                navController.navigateToEditGame(game)
+            },
+        )
+
+        if (infoDialogDisplayed.value) {
+            val message =
+                remember {
+                    val systemFolders =
+                        SystemID.entries
+                            .joinToString(", ") { "<i>${it.dbname}</i>" }
+
+                    getString(R.string.lemuroid_help_content)
+                        .replace("\$SYSTEMS", systemFolders)
+                }
+
+            LemuroidAlertDialog(
+                text = { HtmlText(text = message) },
+                onDismissRequest = { infoDialogDisplayed.value = false },
+                confirmButton = { },
+            )
+        }
+    }
+
+    private fun handleTabInput(
+        event: ComposeKeyEvent,
+        currentRoute: MainRoute,
+        navController: NavHostController,
+    ): Boolean {
+        val keyEvent = event.nativeKeyEvent
+        val direction =
+            when (keyEvent.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_L1 -> -1
+                KeyEvent.KEYCODE_BUTTON_R1 -> 1
+                else -> return false
+            }
+        if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+            val tabs = MainNavigationRoutes.entries
+            val index = tabs.indexOfFirst { it.route == currentRoute.root }
+            tabs.getOrNull(index + direction)?.let { navController.navigateToTab(it.route) }
+        }
+        return true
+    }
+
+    override fun activity(): Activity = this
+
+    override fun isBusy(): Boolean = mainViewModel.state.value.operationInProgress
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        when (requestCode) {
+            BaseGameActivity.REQUEST_PLAY_GAME -> {
+                GlobalScope.safeLaunch {
+                    gameLaunchTaskHandler.handleGameFinish(
+                        true,
+                        this@MainActivity,
+                        resultCode,
+                        data,
+                    )
+                }
+            }
+        }
+    }
+
+    @dagger.Module
+    abstract class Module {
+        @dagger.Module
+        companion object {
+            @Provides
+            @PerActivity
+            @JvmStatic
+            fun settingsInteractor(
+                activity: MainActivity,
+                directoriesManager: DirectoriesManager,
+            ) = SettingsInteractor(activity, directoriesManager)
+
+            @Provides
+            @PerActivity
+            @JvmStatic
+            fun gameInteractor(
+                mainActivity: MainActivity,
+                retrogradeDb: RetrogradeDatabase,
+                shortcutsGenerator: ShortcutsGenerator,
+                gameLauncher: GameLauncher,
+            ) = GameInteractor(mainActivity, retrogradeDb, false, shortcutsGenerator, gameLauncher) {
+                mainActivity.mainViewModel.onGameLaunched()
+            }
+        }
+    }
+}

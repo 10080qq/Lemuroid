@@ -1028,20 +1028,23 @@ data class GameSystem(
                                     ExposedSetting(
                                         "desmume_screens_layout",
                                         R.string.setting_desmume_screens_layout,
-                                    ),
-                                    ExposedSetting(
-                                        "desmume_hybrid_layout_scale",
-                                        R.string.setting_desmume_hybrid_layout_scale,
-                                    ),
-                                    ExposedSetting(
-                                        "desmume_frameskip",
-                                        R.string.setting_desmume_frameskip,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top/bottom",
+                                                R.string.value_desmume_screens_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid/top",
+                                                R.string.value_desmume_screens_layout_hybrid,
+                                            ),
+                                        ),
                                     ),
                                 ),
                             defaultSettings =
                                 listOf(
                                     CoreVariable("desmume_pointer_type", "touch"),
                                     CoreVariable("desmume_frameskip", "1"),
+                                    CoreVariable("desmume_hybrid_layout_scale", "3"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(
@@ -1055,6 +1058,16 @@ data class GameSystem(
                                     ExposedSetting(
                                         "melonds_screen_layout1",
                                         R.string.setting_melonds_screen_layout,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top-bottom",
+                                                R.string.value_melonds_screen_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-top",
+                                                R.string.value_melonds_screen_layout_hybridtop,
+                                            ),
+                                        ),
                                     ),
                                     ExposedSetting(
                                         "melonds_mic_input",
@@ -1314,103 +1327,6 @@ data class GameSystem(
                             scanByPathAndFileName = false,
                             scanByPathAndSupportedExtensions = true,
                         ),
-                ),
-                GameSystem(
-                    SystemID.NINTENDO_3DS,
-                    "Nintendo - Nintendo 3DS",
-                    R.string.game_system_title_3ds,
-                    R.string.game_system_abbr_3ds,
-                    listOf(
-                        SystemCoreConfig(
-                            CoreID.CITRA,
-                            controllerConfigs =
-                                hashMapOf(
-                                    0 to arrayListOf(ControllerConfigs.NINTENDO_3DS),
-                                ),
-                            defaultSettings =
-                                listOf(
-                                    CoreVariable("citra_use_acc_mul", "disabled"),
-                                    CoreVariable("citra_touch_touchscreen", "enabled"),
-                                    CoreVariable("citra_mouse_touchscreen", "disabled"),
-                                    CoreVariable("citra_render_touchscreen", "disabled"),
-                                    CoreVariable("citra_use_hw_shader_cache", "disabled"),
-                                ),
-                            exposedSettings =
-                                listOf(
-                                    ExposedSetting(
-                                        "citra_layout_option",
-                                        R.string.setting_citra_layout_option,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "Default Top-Bottom Screen",
-                                                R.string.value_citra_layout_option_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "Side by Side",
-                                                R.string.value_citra_layout_option_sidebyside,
-                                            ),
-                                        ),
-                                    ),
-                                    ExposedSetting(
-                                        "citra_resolution_factor",
-                                        R.string.setting_citra_resolution_factor,
-                                    ),
-                                    ExposedSetting(
-                                        "citra_use_acc_mul",
-                                        R.string.setting_citra_use_acc_mul,
-                                    ),
-                                    ExposedSetting(
-                                        "citra_use_acc_geo_shaders",
-                                        R.string.setting_citra_use_acc_geo_shaders,
-                                    ),
-                                ),
-                            statesSupported = false,
-                            supportsLibretroVFS = true,
-                            supportedOnlyArchitectures = setOf("arm64-v8a"),
-                        ),
-                        SystemCoreConfig(
-                            CoreID.AZAHAR,
-                            controllerConfigs =
-                                hashMapOf(
-                                    0 to arrayListOf(ControllerConfigs.NINTENDO_3DS),
-                                ),
-                            defaultSettings =
-                                listOf(
-                                    CoreVariable("citra_graphics_api", "OpenGL"),
-                                    CoreVariable("citra_enable_touch_touchscreen", "enabled"),
-                                    CoreVariable("citra_enable_mouse_touchscreen", "disabled"),
-                                ),
-                            exposedSettings =
-                                listOf(
-                                    ExposedSetting(
-                                        "citra_layout_option",
-                                        R.string.setting_citra_layout_option,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "default",
-                                                R.string.value_citra_layout_option_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "side_by_side",
-                                                R.string.value_citra_layout_option_sidebyside,
-                                            ),
-                                        ),
-                                    ),
-                                    ExposedSetting(
-                                        "citra_resolution_factor",
-                                        R.string.setting_citra_resolution_factor,
-                                    ),
-                                    ExposedSetting(
-                                        "citra_shaders_accurate_mul",
-                                        R.string.setting_citra_use_acc_mul,
-                                    ),
-                                ),
-                            supportsLibretroVFS = true,
-                            supportedOnlyArchitectures = setOf("arm64-v8a"),
-                        ),
-                    ),
-                    uniqueExtensions = listOf("3ds"),
-                    hasTouchScreen = true,
                 ),
             )
 

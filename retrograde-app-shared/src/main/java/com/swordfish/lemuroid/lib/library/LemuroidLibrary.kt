@@ -318,7 +318,7 @@ class LemuroidLibrary(
         return Game(
             fileName = fileName,
             fileUri = groupedStorageFile.primaryFile.uri.toString(),
-            title = gameMetadata.name ?: groupedStorageFile.primaryFile.name,
+            title = ArcadeChineseNames.displayName(groupedStorageFile.primaryFile.name, gameSystem.id.dbname),
             systemId = gameSystem.id.dbname,
             developer = gameMetadata.developer,
             coverFrontUrl = gameMetadata.thumbnail,

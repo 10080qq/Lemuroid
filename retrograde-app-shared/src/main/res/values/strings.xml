@@ -60,6 +60,7 @@
     <string name="setting_desmume_screens_layout">Screens layout</string>
     <string name="setting_desmume_frameskip">Frameskip</string>
     <string name="setting_melonds_screen_layout">Screens layout</string>
+    <string name="setting_desmume_hybrid_layout_scale">Hybrid scale</string>
     <string name="setting_melonds_threaded_renderer">Threaded renderer</string>
     <string name="setting_melonds_jit_enable">Dynamic recompiler</string>
     <string name="setting_melonds_mic_input">Microphone mode</string>

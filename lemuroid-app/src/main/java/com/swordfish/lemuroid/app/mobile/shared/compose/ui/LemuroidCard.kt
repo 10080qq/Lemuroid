@@ -27,7 +27,7 @@ fun LemuroidCard(
     image: @Composable () -> Unit,
     texts: @Composable () -> Unit,
 ) {
-    val shape = CardDefaults.elevatedShape
+    val shape = UiSkin.CardShape
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val scale by animateFloatAsState(targetValue = if (isFocused) 1.05f else 1f)
@@ -35,6 +35,7 @@ fun LemuroidCard(
     ElevatedCard(
         modifier =
             modifier
+                .skinPanel(18f)
                 .saveFocus()
                 .zIndex(if (isFocused) 1f else 0f)
                 .combinedClickable(

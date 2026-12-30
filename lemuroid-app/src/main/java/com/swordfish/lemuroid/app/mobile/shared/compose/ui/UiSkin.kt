@@ -70,14 +70,18 @@ internal object UiSkin {
 /** 卡片/面板统一质感：接地阴影 + 珠光面板层。 */
 internal fun Modifier.skinPanel(cornerDp: Float = 18f): Modifier =
     this.drawBehind {
-        UiSkin.ground(size.width * 0.42f, 14f, 0.7f)
-        UiSkin.panel(cornerDp.dp.toPx())
+        with(UiSkin) {
+            ground(size.width * 0.42f, 14f, 0.7f)
+            panel(cornerDp.dp.toPx())
+        }
     }
 
 /** 标题栏统一质感：底部软阴影 + 细分隔线 + 珠光描边。 */
 internal fun Modifier.skinTopBar(): Modifier =
     this.drawBehind {
-        UiSkin.panel(0f, 0.5f)
+        with(UiSkin) {
+            panel(0f, 0.5f)
+        }
         drawLine(
             Color(0x88FFFFFF),
             Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f), 1.5f,

@@ -69,7 +69,7 @@ fun LemuroidCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, top = 6.dp, bottom = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(

@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,9 +28,9 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.systems.MetaSystemInfo
 
 /**
- * 可交互主机产品架（内容层）。
+ * 可交互主机产品架（内容层，系统页唯一分类入口）。
  * 每台产品图 = 一个真实平台（MetaSystemInfo），只显示 25game 里实际扫到的平台。
- * 左右切换、点选中的大图直接进该平台游戏列表；选中项同步给主题的 LocalConsoleArt。
+ * 外部已给 weight(1f)，这里撑满整页：居中大图放大、左右相邻同步放大。
  */
 @Composable
 fun ConsoleShelf(
@@ -57,7 +58,7 @@ fun ConsoleShelf(
     Column(
         modifier =
             modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -72,7 +73,7 @@ fun ConsoleShelf(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(230.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
@@ -83,24 +84,24 @@ fun ConsoleShelf(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .height(150.dp)
+                        .fillMaxHeight(0.78f)
                         .clickable(enabled = systems.size > 1) { move(-1) },
                 contentAlignment = Alignment.Center,
             ) {
                 ConsoleCanvas(
-                    modifier = Modifier.matchParentSize(),
+                    modifier = Modifier.fillMaxSize(),
                     art = ConsoleArt.from(systems[left].metaSystem.name),
-                    scale = 0.46f,
-                    alpha = 0.42f,
+                    scale = 0.62f,
+                    alpha = 0.50f,
                 )
             }
 
             Box(
                 modifier =
                     Modifier
-                        .weight(2f)
-                        .height(230.dp)
-                        .skinPanel(22f)
+                        .weight(2.2f)
+                        .fillMaxHeight()
+                        .skinPanel(26f)
                         .clickable {
                             UiSounds.launch()
                             onOpenSystem(current)
@@ -108,9 +109,9 @@ fun ConsoleShelf(
                 contentAlignment = Alignment.Center,
             ) {
                 ConsoleCanvas(
-                    modifier = Modifier.matchParentSize(),
+                    modifier = Modifier.fillMaxSize(),
                     art = art,
-                    scale = 1f,
+                    scale = 1.30f,
                     alpha = 1f,
                 )
             }
@@ -119,15 +120,15 @@ fun ConsoleShelf(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .height(150.dp)
+                        .fillMaxHeight(0.78f)
                         .clickable(enabled = systems.size > 1) { move(1) },
                 contentAlignment = Alignment.Center,
             ) {
                 ConsoleCanvas(
-                    modifier = Modifier.matchParentSize(),
+                    modifier = Modifier.fillMaxSize(),
                     art = ConsoleArt.from(systems[right].metaSystem.name),
-                    scale = 0.46f,
-                    alpha = 0.42f,
+                    scale = 0.62f,
+                    alpha = 0.50f,
                 )
             }
         }
@@ -136,14 +137,14 @@ fun ConsoleShelf(
             text = stringResource(current.metaSystem.titleResId),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 12.dp),
         )
         Text(
             text = "${art.label}  ·  ${art.year}  ·  " +
                 stringResource(R.string.system_grid_details, current.count.toString()),
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+            modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
         )
     }
 }

@@ -95,7 +95,7 @@ class CoresSelection(
         }.flowOn(Dispatchers.IO)
 
     // TODO Also get rid of this when desmume is gone
-        private fun getDefaultCoreConfigForSystem(system: GameSystem): SystemCoreConfig {
+    private fun getDefaultCoreConfigForSystem(system: GameSystem): SystemCoreConfig {
         return when (system.id) {
             SystemID.NDS -> {
                 val coreID = CoreID.MELONDS
@@ -103,17 +103,19 @@ class CoresSelection(
             }
             SystemID.NINTENDO_3DS -> {
                 val hasCitraData =
-                    listOf(
-                        directoriesManager.getSavesDirectory(),
-                        directoriesManager.getSystemDirectory(),
-                    ).any { File(it, "citra").isDirectory() }
-
-                val coreID = if (hasCitraData) CoreID.CITRA else CoreID.AZHAR
+                    listOf(directoriesManager.getSavesDirectory(), directoriesManager.getSystemDirectory())
+                        .any { File(it, "Citra").isDirectory }
+                val coreID = if (hasCitraData) CoreID.CITRA else CoreID.AZAHAR
                 system.systemCoreConfigs.first { it.coreID == coreID }
             }
-            else -> {
-                system.systemCoreConfigs.first()
-            }
+            else -> system.systemCoreConfigs.first()
         }
+    }
+
+    companion object {
+        private const val CORE_SELECTION_BINDING_PREFERENCE_BASE_KEY = "pref_key_core_selection"
+
+        fun computeSystemPreferenceKey(systemID: SystemID) =
+            "${CORE_SELECTION_BINDING_PREFERENCE_BASE_KEY}_${systemID.dbname}"
     }
 }

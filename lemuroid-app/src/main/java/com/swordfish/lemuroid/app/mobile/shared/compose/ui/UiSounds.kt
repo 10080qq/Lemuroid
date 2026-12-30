@@ -5,40 +5,31 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 
 /**
- * 界面操作音。优先走系统音效通道（不受媒体音量影响），失败再回退 ToneGenerator。
+ * 界面操作音。自己发声，不依赖系统"触摸提示音"开关（国产 ROM 常默认关闭）。
+ * 走通知流、满音量，避免被媒体音量或游戏音频焦点掐掉。
  * 由 LemuroidTheme 在启动时 init 一次。
  */
 object UiSounds {
     private var appContext: Context? = null
-    private var fallbackTone: ToneGenerator? = null
+    private var toneGenerator: ToneGenerator? = null
 
     fun init(context: Context) {
         if (appContext == null) appContext = context.applicationContext
     }
 
-    private fun systemEffect(effect: Int): Boolean {
-        val manager = appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        return if (manager != null) {
-            runCatching { manager.playSoundEffect(effect) }.isSuccess
-        } else false
-    }
-
     private fun tone(type: Int, durationMs: Int) {
-        if (fallbackTone == null) {
-            fallbackTone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 70) }.getOrNull()
+        if (appContext == null) return
+        if (toneGenerator == null) {
+            toneGenerator = runCatching {
+                ToneGenerator(AudioManager.STREAM_NOTIFICATION, 100)
+            }.getOrNull()
         }
-        runCatching { fallbackTone?.startTone(type, durationMs) }
+        runCatching { toneGenerator?.startTone(type, durationMs) }
     }
 
-    fun tap() {
-        if (!systemEffect(AudioManager.FX_KEY_CLICK)) tone(ToneGenerator.TONE_PROP_BEEP, 55)
-    }
+    fun tap() = tone(ToneGenerator.TONE_PROP_BEEP, 55)
 
-    fun confirm() {
-        if (!systemEffect(AudioManager.FX_KEYPRESS_RETURN)) tone(ToneGenerator.TONE_PROP_ACK, 90)
-    }
+    fun confirm() = tone(ToneGenerator.TONE_PROP_ACK, 90)
 
-    fun launch() {
-        if (!systemEffect(AudioManager.FX_FOCUS_NAVIGATION_UP)) tone(ToneGenerator.TONE_PROP_PROMPT, 150)
-    }
+    fun launch() = tone(ToneGenerator.TONE_PROP_PROMPT, 150)
 }

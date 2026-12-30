@@ -126,6 +126,7 @@
     <string name="value_melonds_screen_layout_leftright">左右并排</string>
     <string name="value_melonds_screen_layout_hybridtop">主屏全屏＋副屏缩小</string>
     <string name="value_melonds_screen_layout_hybridbottom">副屏全屏＋主屏缩小</string>
+    <string name="value_melonds_screen_layout_toponly">单屏</string>
     <string name="value_melonds_mic_input_microphone">真实麦克风</string>
     <string name="value_melonds_mic_input_blow">模拟吹气</string>
 

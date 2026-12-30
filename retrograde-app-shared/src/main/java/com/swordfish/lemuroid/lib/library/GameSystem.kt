@@ -1061,16 +1061,12 @@ data class GameSystem(
                                         R.string.setting_melonds_screen_layout,
                                         arrayListOf(
                                             ExposedSetting.Value(
-                                                "left-right",
-                                                R.string.value_melonds_screen_layout_leftright,
-                                            ),
-                                            ExposedSetting.Value(
                                                 "top-bottom",
                                                 R.string.value_melonds_screen_layout_topbottom,
                                             ),
                                             ExposedSetting.Value(
-                                                "top-only",
-                                                R.string.value_melonds_screen_layout_toponly,
+                                                "hybrid-top",
+                                                R.string.value_melonds_screen_layout_hybridtop,
                                             ),
                                         ),
                                     ),
@@ -1102,9 +1098,8 @@ data class GameSystem(
                                 ),
                             defaultSettings =
                                 listOf(
-                                    CoreVariable("melonds_number_of_screen_layouts", "2"),
-                                    CoreVariable("melonds_screen_layout1", "left-right"),
-                                    CoreVariable("melonds_screen_layout2", "bottom-only"),
+                                    CoreVariable("melonds_number_of_screen_layouts", "1"),
+                                    CoreVariable("melonds_screen_layout1", "hybrid-top"),
                                     CoreVariable("melonds_touch_mode", "Touch"),
                                     CoreVariable("melonds_threaded_renderer", "enabled"),
                                 ),

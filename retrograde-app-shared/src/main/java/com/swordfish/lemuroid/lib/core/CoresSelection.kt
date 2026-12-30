@@ -61,9 +61,15 @@ class CoresSelection(
     private fun getSelectedCoreConfigForSystem(system: GameSystem): Flow<SystemCoreConfig> =
         getSelectedCoreNameForSystem(system)
             .map { coreName ->
-                system.systemCoreConfigs
-                    .firstOrNull { it.coreID.coreName == coreName }
-                    ?: getDefaultCoreConfigForSystem(system)
+                // NDS 固定使用 melonDS：DeSmuME 的 hybrid 会把画面切成三块且主屏不铺满。
+                // 旧版残留的 .dsv 存档会让官方默认核心回落到 DeSmuME，这里连已存偏好一起忽略。
+                if (system.id == SystemID.NDS) {
+                    system.systemCoreConfigs.first { it.coreID == CoreID.MELONDS }
+                } else {
+                    system.systemCoreConfigs
+                        .firstOrNull { it.coreID.coreName == coreName }
+                        ?: getDefaultCoreConfigForSystem(system)
+                }
             }
 
     private fun getSelectedCoreNameForSystem(system: GameSystem): Flow<String> =

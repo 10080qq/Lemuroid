@@ -1,8 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.systems
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,15 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.layout.LazyWeightedVerticalGrid
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.ConsoleArt
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.ConsoleShelf
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidScaffold
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSystemCard
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalConsoleArt
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.UiSounds
 import com.swordfish.lemuroid.app.shared.systems.MetaSystemInfo
@@ -64,30 +59,15 @@ private fun MetaSystemsScreenContent(
         return
     }
 
+    // 系统页只保留可交互主机产品架，不再重复渲染旧的分类卡片网格
     Column(modifier = modifier.fillMaxSize()) {
-        // 内容层：每台产品图都是一个真实平台，可切换、可点开
         ConsoleShelf(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             systems = metaSystems,
             onOpenSystem = onSystemClicked,
         )
-
-        Box(modifier = Modifier.weight(1f)) {
-            LazyWeightedVerticalGrid(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                targetItemWidth = 144.dp,
-                spacing = 16.dp,
-            ) {
-                items(metaSystems.size, key = { metaSystems[it].metaSystem }) { index ->
-                    val system = metaSystems[index]
-                    LemuroidSystemCard(
-                        modifier = Modifier.animateItem(),
-                        system = system,
-                        onClick = { onSystemClicked(system) },
-                    )
-                }
-            }
-        }
     }
 }

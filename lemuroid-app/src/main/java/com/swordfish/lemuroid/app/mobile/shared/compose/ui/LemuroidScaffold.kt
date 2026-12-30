@@ -92,6 +92,7 @@ fun LemuroidScaffold(
                 title = title,
                 modifier =
                     Modifier
+                        .skinTopBar()
                         .focusProperties {
                             onEnter = {
                                 val blackList = setOf(FocusDirection.Left, FocusDirection.Right)

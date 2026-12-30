@@ -90,6 +90,7 @@ val LocalConsoleArt =
     staticCompositionLocalOf<MutableState<ConsoleArt>> {
         error("LocalConsoleArt is not provided")
     }
+
 // 主题① 晨雾白：浅珠光灰白底 + 深墨文字 + 冷银高亮
 internal val PearlScheme = lightColorScheme(
     primary = Color(0xFF3B5A8C),
@@ -167,7 +168,9 @@ internal val BigTypography = Typography(
     labelLarge = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
     labelMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
-)/** 程序化明亮精绘背景：不需要任何图片文件，随主题切换；无横穿细线、无上下黑带。 */
+)
+
+/** 程序化明亮精绘背景：不需要任何图片文件，随主题切换；无横穿细线、无上下黑带。 */
 @Composable
 internal fun ThemeBackdrop(index: Int) {
     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -273,6 +276,7 @@ internal data class ConsolePalette(
     val screenBottom: Color,
     val glossy: Boolean,
 )
+
 internal fun paletteOf(art: ConsoleArt): ConsolePalette =
     when (art) {
         ConsoleArt.NDS -> ConsolePalette(
@@ -340,6 +344,7 @@ internal fun paletteOf(art: ConsoleArt): ConsolePalette =
             Color(0xFF767C86), Color(0xFF22303D), Color(0xFF080E16), false,
         )
     }
+
 /** 接地软阴影：径向渐变椭圆。 */
 internal fun DrawScope.groundShadow(cx: Float, y: Float, rx: Float, ry: Float, alpha: Float) {
     drawOval(
@@ -466,6 +471,7 @@ internal fun DrawScope.capsule(cx: Float, cy: Float, w: Float, h: Float, p: Cons
     drawLine(Color(0x33FFFFFF), Offset(cx - w * 0.35f, cy + h * 0.22f),
         Offset(cx + w * 0.35f, cy + h * 0.22f), 1f, alpha = alpha)
 }
+
 /** 程序化主机产品图：分层渐变、描边、倒角、玻璃反光、立体按键、接地阴影。 */
 internal fun DrawScope.drawConsole(
     art: ConsoleArt,
@@ -592,4 +598,3 @@ internal fun ConsoleCanvas(
         if (showLabel) drawArtLabel(art, cx, size.height * 0.82f)
     }
 }
-

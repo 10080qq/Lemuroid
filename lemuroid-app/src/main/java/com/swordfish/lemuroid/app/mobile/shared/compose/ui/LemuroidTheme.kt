@@ -1,7 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import android.content.SharedPreferences
-import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
@@ -9,10 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleDefaults
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -28,13 +23,13 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 
 const val THEME_KEY = "app_theme"
 val THEME_VALUES = listOf("neon", "grid", "plain")
-val THEME_NAMES = listOf("经典主机", "星云壁纸", "无主题（原版）")
+val THEME_NAMES = listOf("晨雾白", "奶油杏", "薄荷青")
 
 val LocalThemeIndex = staticCompositionLocalOf { 0 }
 
 /**
- * 主题组装层：配色/排版/精绘视觉系统全部来自 ConsoleArt.kt。
- * 这里只负责三件事：跟随设置切换主题、提供全局点击音效、绘制氛围背景。
+ * 主题组装层：三套浅色明亮配色与排版全部来自 ConsoleArt.kt。
+ * 只负责跟随设置切换主题、提供全局点击音效、绘制明亮精绘氛围背景。
  * 可交互的主机产品架在内容层（ConsoleShelf.kt），不会被本层吞掉触摸。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -67,16 +62,10 @@ fun LemuroidTheme(
 
     val index = indexState.value
     val consoleArtState = remember { mutableStateOf(ConsoleArt.NDS) }
-    val dynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colors = when (index) {
-        0 -> ClassicScheme
-        1 -> WallpaperScheme
-        else -> when {
-            dynamicColor && darkTheme -> dynamicDarkColorScheme(LocalContext.current)
-            dynamicColor && !darkTheme -> dynamicLightColorScheme(LocalContext.current)
-            darkTheme -> darkColorScheme()
-            else -> lightColorScheme()
-        }
+        0 -> PearlScheme
+        1 -> CreamScheme
+        else -> MintScheme
     }
 
     MaterialTheme(colorScheme = colors, typography = BigTypography) {

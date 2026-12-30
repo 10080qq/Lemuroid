@@ -15,10 +15,9 @@ android {
     defaultConfig {
         versionCode = 257
         versionName = "1.18.0" // Always remember to update Cores Tag!
-        applicationId = "com.swordfish.lemuroid"        // 体积优化：手机只用 arm 架构，去掉 x86/x86_64 两份核心 .so
+        applicationId = "com.swordfish.lemuroid"
+        // 体积优化：只保留 arm64-v8a 这一份核心 .so，其余架构不打包
         ndk { abiFilters.addAll(listOf("arm64-v8a")) }
-
-
     }
     flavorDimensions += listOf("opensource", "cores")
 
@@ -105,12 +104,12 @@ android {
             isMinifyEnabled = true
             signingConfig = signingConfigs["release"]
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            resValue("string", "lemuroid_name", "游戏宝盒")
+            resValue("string", "lemuroid_name", "Lemuroid")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            resValue("string", "lemuroid_name", "游戏宝盒")
+            resValue("string", "lemuroid_name", "游戏宝盒定制版")
         }
     }
 

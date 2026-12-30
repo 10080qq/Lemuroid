@@ -5,7 +5,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -90,49 +90,70 @@ val LocalConsoleArt =
     staticCompositionLocalOf<MutableState<ConsoleArt>> {
         error("LocalConsoleArt is not provided")
     }
-
-// 主题① 经典主机：复刻参考图 —— 炭灰底、白字、细横线、上下暗带
-internal val ClassicScheme = darkColorScheme(
-    primary = Color(0xFFEDEDED),
-    onPrimary = Color(0xFF1B1B1B),
-    primaryContainer = Color(0xFF454545),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    secondary = Color(0xFFB8C6C9),
-    onSecondary = Color(0xFF1B1B1B),
-    secondaryContainer = Color(0xFF3D4749),
-    onSecondaryContainer = Color(0xFFE4F0F2),
+// 主题① 晨雾白：浅珠光灰白底 + 深墨文字 + 冷银高亮
+internal val PearlScheme = lightColorScheme(
+    primary = Color(0xFF3B5A8C),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD8E4F5),
+    onPrimaryContainer = Color(0xFF1B3559),
+    secondary = Color(0xFF6B7C93),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE3EAF2),
+    onSecondaryContainer = Color(0xFF22303F),
     background = Color.Transparent,
-    onBackground = Color(0xFFF2F2F2),
-    surface = Color(0xCC333333),
-    onSurface = Color(0xFFF2F2F2),
-    surfaceVariant = Color(0xB83E3E3E),
-    onSurfaceVariant = Color(0xFFD8D8D8),
-    surfaceContainerLow = Color(0xB32F2F2F),
-    surfaceContainer = Color(0xC4363636),
-    surfaceContainerHigh = Color(0xD9414141),
-    outline = Color(0xFF8A8A8A),
+    onBackground = Color(0xFF232A33),
+    surface = Color(0xEEFFFFFF),
+    onSurface = Color(0xFF232A33),
+    surfaceVariant = Color(0xE6EDF2F8),
+    onSurfaceVariant = Color(0xFF3A4654),
+    surfaceContainerLow = Color(0xE8F6F9FC),
+    surfaceContainer = Color(0xEEF0F5FA),
+    surfaceContainerHigh = Color(0xF2E7EDF5),
+    outline = Color(0xFF9AA8B8),
 )
 
-// 主题② 星云壁纸：紫蓝渐变壁纸 + 冷白高亮
-internal val WallpaperScheme = darkColorScheme(
-    primary = Color(0xFFC4B2FF),
-    onPrimary = Color(0xFF241653),
-    primaryContainer = Color(0xFF4A3A86),
-    onPrimaryContainer = Color(0xFFEDE6FF),
-    secondary = Color(0xFF8FD8F0),
-    onSecondary = Color(0xFF0A2C3A),
-    secondaryContainer = Color(0xFF2B4E68),
-    onSecondaryContainer = Color(0xFFD5F1FF),
+// 主题② 奶油杏：暖米黄底 + 深棕文字 + 暖橙高亮
+internal val CreamScheme = lightColorScheme(
+    primary = Color(0xFF9A5B1E),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFF7E0BE),
+    onPrimaryContainer = Color(0xFF5A3010),
+    secondary = Color(0xFF8A7250),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFF3E7D2),
+    onSecondaryContainer = Color(0xFF40301C),
     background = Color.Transparent,
-    onBackground = Color(0xFFF0EDFF),
-    surface = Color(0xFF241C55),
-    onSurface = Color(0xFFF0EDFF),
-    surfaceVariant = Color(0xFF352A70),
-    onSurfaceVariant = Color(0xFFDCD4FF),
-    surfaceContainerLow = Color(0xFF201851),
-    surfaceContainer = Color(0xFF281F60),
-    surfaceContainerHigh = Color(0xFF332876),
-    outline = Color(0xFF8E82C4),
+    onBackground = Color(0xFF33291E),
+    surface = Color(0xEEFFFBF3),
+    onSurface = Color(0xFF33291E),
+    surfaceVariant = Color(0xE6F6E9D4),
+    onSurfaceVariant = Color(0xFF51402A),
+    surfaceContainerLow = Color(0xE8FFF7E9),
+    surfaceContainer = Color(0xEEFBF0DF),
+    surfaceContainerHigh = Color(0xF2F4E3C9),
+    outline = Color(0xFFB9A383),
+)
+
+// 主题③ 薄荷青：淡青蓝底 + 深蓝灰文字 + 青蓝高亮
+internal val MintScheme = lightColorScheme(
+    primary = Color(0xFF1F6E7A),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFCDEBF0),
+    onPrimaryContainer = Color(0xFF0C3D46),
+    secondary = Color(0xFF4F7E86),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDDF0F1),
+    onSecondaryContainer = Color(0xFF1D4046),
+    background = Color.Transparent,
+    onBackground = Color(0xFF1E2E32),
+    surface = Color(0xEEFBFFFF),
+    onSurface = Color(0xFF1E2E32),
+    surfaceVariant = Color(0xE6E1F2F3),
+    onSurfaceVariant = Color(0xFF33505A),
+    surfaceContainerLow = Color(0xE8F1FCFC),
+    surfaceContainer = Color(0xEEE9F6F7),
+    surfaceContainerHigh = Color(0xF2DCEDEF),
+    outline = Color(0xFF8FB3B8),
 )
 
 // 全局字号放大一档
@@ -146,76 +167,91 @@ internal val BigTypography = Typography(
     labelLarge = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
     labelMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
-)
-/** 程序化背景：不需要任何图片文件，随主题与选中的主机一起切换。 */
+)/** 程序化明亮精绘背景：不需要任何图片文件，随主题切换；无横穿细线、无上下黑带。 */
 @Composable
 internal fun ThemeBackdrop(index: Int) {
     Canvas(modifier = Modifier.fillMaxSize()) {
         when (index) {
             0 -> {
-                // 纯炭灰平涂 + 上下纯黑带 + 两条细横线（复刻参考图）
-                drawRect(color = Color(0xFF383838))
-                val band = size.height * 0.09f
-                drawRect(color = Color(0xFF000000), topLeft = Offset.Zero, size = Size(size.width, band))
-                drawRect(
-                    color = Color(0xFF000000),
-                    topLeft = Offset(0f, size.height - band),
-                    size = Size(size.width, band),
-                )
-                // 陈列区底部的环境光晕，让机器"落"在地面上
-                drawOval(
-                    brush = Brush.radialGradient(
-                        listOf(Color(0x22FFFFFF), Color(0x00FFFFFF)),
-                        center = Offset(size.width * 0.50f, size.height * 0.74f),
-                        radius = size.width * 0.34f,
-                    ),
-                    topLeft = Offset(size.width * 0.16f, size.height * 0.62f),
-                    size = Size(size.width * 0.68f, size.height * 0.24f),
-                )
-                val lineColor = Color(0x66FFFFFF)
-                listOf(0.365f, 0.635f).forEach { f ->
-                    val y = size.height * f
-                    drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1.5f)
-                }
-                // 主机产品图交给内容层 ConsoleShelf 绘制，背景只保留氛围
-            }
-            1 -> {
+                // 晨雾白：浅珠光竖向渐变 + 中心柔白光晕 + 底部接地光晕
                 drawRect(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0xFF120C33), Color(0xFF2A1E63), Color(0xFF4B3A95), Color(0xFF1B1550))
+                        listOf(Color(0xFFFCFDFE), Color(0xFFEDF2F8), Color(0xFFDDE6F0))
                     )
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        listOf(Color(0x55C4A8FF), Color(0x00C4A8FF)),
-                        center = Offset(size.width * 0.24f, size.height * 0.28f),
-                        radius = size.minDimension * 0.62f,
+                        listOf(Color(0x66FFFFFF), Color(0x00FFFFFF)),
+                        center = Offset(size.width * 0.50f, size.height * 0.36f),
+                        radius = size.minDimension * 0.72f,
                     ),
-                    center = Offset(size.width * 0.24f, size.height * 0.28f),
-                    radius = size.minDimension * 0.62f,
+                    center = Offset(size.width * 0.50f, size.height * 0.36f),
+                    radius = size.minDimension * 0.72f,
+                )
+                drawOval(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x22FFFFFF), Color(0x00FFFFFF)),
+                        center = Offset(size.width * 0.50f, size.height * 0.78f),
+                        radius = size.width * 0.40f,
+                    ),
+                    topLeft = Offset(size.width * 0.10f, size.height * 0.66f),
+                    size = Size(size.width * 0.80f, size.height * 0.26f),
+                )
+            }
+            1 -> {
+                // 奶油杏：暖米黄渐变 + 左上暖橙光晕 + 右下淡金光晕
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFFFFFCF4), Color(0xFFFBF0DC), Color(0xFFF2DFBE))
+                    )
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        listOf(Color(0x447FD8F5), Color(0x007FD8F5)),
-                        center = Offset(size.width * 0.82f, size.height * 0.74f),
-                        radius = size.minDimension * 0.55f,
+                        listOf(Color(0x55FFD9A0), Color(0x00FFD9A0)),
+                        center = Offset(size.width * 0.22f, size.height * 0.24f),
+                        radius = size.minDimension * 0.66f,
                     ),
-                    center = Offset(size.width * 0.82f, size.height * 0.74f),
-                    radius = size.minDimension * 0.55f,
+                    center = Offset(size.width * 0.22f, size.height * 0.24f),
+                    radius = size.minDimension * 0.66f,
                 )
-                val lineColor = Color(0x14FFFFFF)
-                var x = 0f
-                while (x < size.width) {
-                    drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f)
-                    x += 64f
-                }
-                var y = 0f
-                while (y < size.height) {
-                    drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f)
-                    y += 64f
-                }
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x44FFE9B8), Color(0x00FFE9B8)),
+                        center = Offset(size.width * 0.82f, size.height * 0.76f),
+                        radius = size.minDimension * 0.60f,
+                    ),
+                    center = Offset(size.width * 0.82f, size.height * 0.76f),
+                    radius = size.minDimension * 0.60f,
+                )
+            }
+            else -> {
+                // 薄荷青：淡青蓝渐变 + 右上青蓝光晕 + 左下淡绿光晕
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFFF8FEFE), Color(0xFFE6F5F6), Color(0xFFD2E9EC))
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x559FE4E8), Color(0x009FE4E8)),
+                        center = Offset(size.width * 0.80f, size.height * 0.26f),
+                        radius = size.minDimension * 0.64f,
+                    ),
+                    center = Offset(size.width * 0.80f, size.height * 0.26f),
+                    radius = size.minDimension * 0.64f,
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x44B8E4C8), Color(0x00B8E4C8)),
+                        center = Offset(size.width * 0.20f, size.height * 0.78f),
+                        radius = size.minDimension * 0.58f,
+                    ),
+                    center = Offset(size.width * 0.20f, size.height * 0.78f),
+                    radius = size.minDimension * 0.58f,
+                )
             }
         }
+        // 主机产品图交给内容层 ConsoleShelf 绘制，背景只保留明亮氛围
     }
 }
 
@@ -237,7 +273,6 @@ internal data class ConsolePalette(
     val screenBottom: Color,
     val glossy: Boolean,
 )
-
 internal fun paletteOf(art: ConsoleArt): ConsolePalette =
     when (art) {
         ConsoleArt.NDS -> ConsolePalette(
@@ -520,19 +555,19 @@ internal fun DrawScope.drawConsole(
 internal fun DrawScope.drawArtLabel(art: ConsoleArt, cx: Float, cy: Float) {
     val canvas = drawContext.canvas.nativeCanvas
     val name = Paint().apply {
-        color = android.graphics.Color.WHITE
+        color = android.graphics.Color.argb(255, 38, 48, 58)
         textSize = size.minDimension * 0.032f
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         isAntiAlias = true
-        setShadowLayer(6f, 0f, 2f, android.graphics.Color.argb(140, 0, 0, 0))
+        setShadowLayer(6f, 0f, 2f, android.graphics.Color.argb(120, 255, 255, 255))
     }
     val year = Paint().apply {
-        color = android.graphics.Color.WHITE
+        color = android.graphics.Color.argb(220, 70, 84, 98)
         textSize = size.minDimension * 0.022f
         textAlign = Paint.Align.CENTER
         isAntiAlias = true
-        setShadowLayer(4f, 0f, 2f, android.graphics.Color.argb(120, 0, 0, 0))
+        setShadowLayer(4f, 0f, 2f, android.graphics.Color.argb(110, 255, 255, 255))
     }
     canvas.drawText(art.label, cx, cy, name)
     if (art.year.isNotEmpty()) canvas.drawText(art.year, cx, cy + size.minDimension * 0.05f, year)
@@ -557,3 +592,4 @@ internal fun ConsoleCanvas(
         if (showLabel) drawArtLabel(art, cx, size.height * 0.82f)
     }
 }
+

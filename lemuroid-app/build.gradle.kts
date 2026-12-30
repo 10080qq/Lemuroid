@@ -16,7 +16,8 @@ android {
         versionCode = 257
         versionName = "1.18.0" // Always remember to update Cores Tag!
         applicationId = "com.swordfish.lemuroid"        // 体积优化：手机只用 arm 架构，去掉 x86/x86_64 两份核心 .so
-        ndk { abiFilters.addAll(listOf("arm64-v8a", ) }
+        ndk { abiFilters.addAll(listOf("arm64-v8a")) }
+
 
     }
     flavorDimensions += listOf("opensource", "cores")

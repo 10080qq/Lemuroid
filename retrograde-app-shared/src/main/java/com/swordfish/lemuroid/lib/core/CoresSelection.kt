@@ -98,11 +98,9 @@ class CoresSelection(
     private fun getDefaultCoreConfigForSystem(system: GameSystem): SystemCoreConfig {
         return when (system.id) {
             SystemID.NDS -> {
-        val coreID = CoreID.MELONDS
-
-                    }
+                val coreID = CoreID.MELONDS
                 system.systemCoreConfigs.first { it.coreID == coreID }
-            }
+
             SystemID.NINTENDO_3DS -> {
                 val hasCitraData =
                     listOf(directoriesManager.getSavesDirectory(), directoriesManager.getSystemDirectory())

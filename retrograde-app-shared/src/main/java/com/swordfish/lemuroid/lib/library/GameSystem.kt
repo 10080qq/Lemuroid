@@ -1023,29 +1023,11 @@ data class GameSystem(
                     listOf(
                         SystemCoreConfig(
                             CoreID.DESMUME,
-                            exposedSettings =
-                                listOf(
-                                    ExposedSetting(
-                                        "desmume_screens_layout",
-                                        R.string.setting_desmume_screens_layout,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "top/bottom",
-                                                R.string.value_desmume_screens_layout_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "hybrid/top",
-                                                R.string.value_desmume_screens_layout_hybrid,
-                                            ),
-                                        ),
-                                    ),
-                                ),
                             defaultSettings =
                                 listOf(
                                     CoreVariable("desmume_pointer_type", "touch"),
                                     CoreVariable("desmume_frameskip", "1"),
-                                    CoreVariable("desmume_hybrid_layout_scale", "3"),
-                                    CoreVariable("desmume_screens_layout", "hybrid/top"),
+                                    CoreVariable("desmume_screens_layout", "top/bottom"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(
@@ -1056,20 +1038,6 @@ data class GameSystem(
                             CoreID.MELONDS,
                             exposedSettings =
                                 listOf(
-                                    ExposedSetting(
-                                        "melonds_screen_layout1",
-                                        R.string.setting_melonds_screen_layout,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "top-bottom",
-                                                R.string.value_melonds_screen_layout_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "hybrid-top",
-                                                R.string.value_melonds_screen_layout_hybridtop,
-                                            ),
-                                        ),
-                                    ),
                                     ExposedSetting(
                                         "melonds_mic_input",
                                         R.string.setting_melonds_mic_input,

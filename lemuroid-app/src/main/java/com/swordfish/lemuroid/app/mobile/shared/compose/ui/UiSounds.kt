@@ -10,41 +10,69 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 界面操作音（柔和双音版）。
- * 自己合成 PCM 短音，不依赖系统"触摸提示音"开关（国产 ROM 常默认关闭）。
- * 走通知流、正弦波 + 淡入 + 快速衰减包络，低→高两声，柔和不刺耳。
- * 由 LemuroidTheme 在启动时 init 一次。
+ * 界面操作音（钢琴音版）。
+ * 自合成 PCM：基频 + 多次谐波叠加、各自不同衰减，带极短击弦瞬态，
+ * 听感接近钢琴单音而非纯电子"嘀"声。
+ * 每次触发从固定音列里取下一个音循环播放；走通知流，不依赖系统触摸提示音开关。
+ * 由 LemuroidTheme 在启动时 init 一次，接口 init/tap/confirm/launch 不变。
  */
 object UiSounds {
     private const val SAMPLE_RATE = 44100
     private var appContext: Context? = null
 
+    /** C 大调五声音阶，跨两个八度，循环取用。 */
+    private val NOTES = doubleArrayOf(
+        261.63, 293.66, 329.63, 392.00, 440.00,
+        523.25, 587.33, 659.25, 783.99, 880.00,
+    )
+    private var cursor = 0
+
     fun init(context: Context) {
         if (appContext == null) appContext = context.applicationContext
     }
 
-    /** 生成一声正弦短音：频率 freq、时长 ms、音量 vol，带淡入与指数衰减。 */
-    private fun tonePcm(freq: Double, ms: Int, vol: Float): ShortArray {
+    /** 一个钢琴音：谐波叠加 + 分谐波衰减 + 击弦瞬态。 */
+    private fun pianoPcm(freq: Double, ms: Int, vol: Float): ShortArray {
         val n = SAMPLE_RATE * ms / 1000
         val pcm = ShortArray(n)
-        val attack = (SAMPLE_RATE * 0.008).toInt().coerceAtLeast(1)
+        val partials = doubleArrayOf(1.0, 0.50, 0.26, 0.13, 0.06)
+        val decays = doubleArrayOf(3.4, 5.0, 7.2, 9.4, 12.0)
+        val attack = (SAMPLE_RATE * 0.004).toInt().coerceAtLeast(1)
         for (i in 0 until n) {
             val t = i.toDouble() / SAMPLE_RATE
-            val env = min(1.0, i.toDouble() / attack) * exp(-t * 14.0)
-            val s = sin(2.0 * PI * freq * t) * env * vol
-            pcm[i] = (s * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            var s = 0.0
+            for (k in partials.indices) {
+                s += partials[k] * sin(2.0 * PI * freq * (k + 1) * t) * exp(-t * decays[k])
+            }
+            s += 0.035 * sin(2.0 * PI * freq * 8.3 * t) * exp(-t * 30.0)
+            val env = min(1.0, i.toDouble() / attack)
+            pcm[i] = (s * env * vol * 0.42 * Short.MAX_VALUE)
+                .toInt().coerceIn(-32768, 32767).toShort()
         }
         return pcm
     }
 
-    /** 低→高两声，间隔 gap ms，播完自动释放音轨。 */
-    private fun dual(low: Double, high: Double, ms: Int, gap: Int, vol: Float) {
+    @Synchronized
+    private fun nextNote(): Double {
+        val f = NOTES[cursor]
+        cursor = (cursor + 1) % NOTES.size
+        return f
+    }
+
+    /** 连续弹 count 个音，拼成一段静态音轨，播完自动释放。 */
+    private fun play(count: Int, ms: Int, gap: Int, vol: Float) {
         if (appContext == null) return
+        val notes = Array(count) { nextNote() }
         runCatching {
-            val a = tonePcm(low, ms, vol)
-            val b = tonePcm(high, ms, vol * 0.9f)
-            val silence = ShortArray(SAMPLE_RATE * gap / 1000)
-            val data = a + silence + b
+            val chunks = mutableListOf<ShortArray>()
+            notes.forEachIndexed { i, f ->
+                chunks.add(pianoPcm(f, ms, vol))
+                if (i < notes.size - 1) chunks.add(ShortArray(SAMPLE_RATE * gap / 1000))
+            }
+            val total = chunks.sumOf { it.size }
+            val data = ShortArray(total)
+            var pos = 0
+            for (c in chunks) { c.copyInto(data, pos); pos += c.size }
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
@@ -73,7 +101,7 @@ object UiSounds {
         }
     }
 
-    fun tap() = dual(523.25, 659.25, 70, 35, 0.22f)      // C5→E5，轻点
-    fun confirm() = dual(587.33, 880.0, 85, 40, 0.24f)  // D5→A5，确认
-    fun launch() = dual(392.0, 587.33, 110, 55, 0.26f)  // G4→D5，启动，稍长
+    fun tap() = play(1, 420, 0, 0.30f)          // 每次一个钢琴音，按音列循环
+    fun confirm() = play(2, 360, 90, 0.30f)     // 确认弹连续两个音
+    fun launch() = play(3, 320, 70, 0.32f)      // 启动弹连续三个音
 }

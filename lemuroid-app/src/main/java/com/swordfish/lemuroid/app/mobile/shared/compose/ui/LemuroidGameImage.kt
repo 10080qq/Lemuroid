@@ -46,7 +46,7 @@ fun LemuroidGameImage(
 ) {
     val context = LocalContext.current
 
-    val preview by produceState<File?>(initialValue = null, game.fileName, game.lastPlayedAt) {
+    val preview by produceState<File?>(null, game.fileName, game.lastPlayedAt) {
         value = withContext(Dispatchers.IO) { findLatestPreview(context, game) }
     }
 

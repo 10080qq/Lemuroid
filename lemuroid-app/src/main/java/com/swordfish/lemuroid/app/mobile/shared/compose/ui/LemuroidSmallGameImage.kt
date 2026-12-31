@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,7 +35,7 @@ fun LemuroidSmallGameImage(
 
     val fallbackPainter = rememberDrawablePainter(fallbackDrawable)
 
-    val preview by produceState<java.io.File?>(initialValue = null, game.fileName, game.lastPlayedAt) {
+    val preview by produceState<java.io.File?>(null, game.fileName, game.lastPlayedAt) {
         value = withContext(Dispatchers.IO) { findLatestPreview(context, game) }
     }
 

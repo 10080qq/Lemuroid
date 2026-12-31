@@ -66,15 +66,19 @@ class GameSearchDao(
         }
     }
 
+    /**
+     * 直接查 games 表的标题，不依赖 fts_games 虚表。
+     * 清数据重装后也能搜。
+     */
     fun search(query: String): PagingSource<Int, Game> =
         internalDao.rawSearch(
             SimpleSQLiteQuery(
                 """
-                SELECT games.*
-                    FROM fts_games
-                    JOIN games ON games.id = fts_games.docid
-                    WHERE fts_games MATCH ?
-                """,
+        SELECT games.*
+        FROM games
+        WHERE title LIKE '%' || ? || '%'
+        ORDER BY title COLLATE NOCASE ASC
+        """,
                 arrayOf(query),
             ),
         )

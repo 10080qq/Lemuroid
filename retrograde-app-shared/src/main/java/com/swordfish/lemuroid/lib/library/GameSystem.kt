@@ -1039,6 +1039,20 @@ data class GameSystem(
                             exposedSettings =
                                 listOf(
                                     ExposedSetting(
+                                        "melonds_screen_layout1",
+                                        R.string.setting_melonds_screen_layout,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top-bottom",
+                                                R.string.value_melonds_screen_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-bottom",
+                                                R.string.value_melonds_screen_layout_hybridbottom,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
                                         "melonds_mic_input",
                                         R.string.setting_melonds_mic_input,
                                         arrayListOf(

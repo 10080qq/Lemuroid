@@ -1,5 +1,8 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -27,6 +30,26 @@ val THEME_NAMES = listOf("晨雾白", "奶油杏", "薄荷青")
 
 val LocalThemeIndex = staticCompositionLocalOf { 0 }
 
+/** 从 Compose 的 LocalContext 逐层解包到宿主 Activity。 */
+private fun Context.unwrapActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
+}
+
+/** 游戏界面（BaseGameActivity 及其子类）整层不挂全局点击音。 */
+private fun isGameScreen(activity: Activity?): Boolean {
+    var clazz: Class<*>? = activity?.javaClass
+    while (clazz != null) {
+        if (clazz.name == "com.swordfish.lemuroid.app.shared.game.BaseGameActivity") return true
+        clazz = clazz.superclass
+    }
+    return false
+}
+
 /**
  * 主题组装层：三套浅色明亮配色与排版全部来自 ConsoleArt.kt。
  * 只负责跟随设置切换主题、提供全局点击音效、绘制明亮精绘氛围背景。
@@ -39,6 +62,7 @@ fun LemuroidTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val inGame = isGameScreen(context.unwrapActivity())
     UiSounds.init(context)
     val prefs = remember { SharedPreferencesHelper.getSharedPreferences(context) }
 
@@ -75,8 +99,10 @@ fun LemuroidTheme(
             LocalThemeIndex provides index,
             LocalConsoleArt provides consoleArtState,
         ) {
-            Box(
-                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+            val boxModifier = if (inGame) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier.fillMaxSize().pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -84,7 +110,8 @@ fun LemuroidTheme(
                         }
                     }
                 }
-            ) {
+            }
+            Box(modifier = boxModifier) {
                 ThemeBackdrop(index)
                 content()
             }

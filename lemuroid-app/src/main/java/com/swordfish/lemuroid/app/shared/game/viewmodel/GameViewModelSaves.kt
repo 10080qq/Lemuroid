@@ -71,9 +71,23 @@ class GameViewModelSaves(
     }
 
     suspend fun captureSaveSnapshot(): SaveSnapshot {
+        // 退出/切后台时自动写 slot1 并刷新封面预览。必须在 GL 会话销毁前执行。
+        if (systemCoreConfig.statesSupported) {
+            runCatching { autoSaveSlotOne() }
+                .onFailure { Timber.w(it, "Could not auto save slot 1") }
+        }
         val sramState = LibretroDroidSession.serializeSRAM()
         val autoSaveState = if (isAutoSaveEnabled()) getCurrentSaveState() else null
         return SaveSnapshot(sramState, autoSaveState)
+    }
+
+    /**
+     * 自动存档 1：把当前状态写进 slot1，并抓一张画面预览用于列表封面。
+     * setSlotSave 与 takeScreenshot 都要求会话仍存活，因此只在退出快照路径里调用。
+     * 每次退出覆盖 slot1，列表封面随之变成退出前的画面；手动存档请用 slot2/3/4。
+     */
+    suspend fun autoSaveSlotOne() {
+        saveSlot(0)
     }
 
     suspend fun writeSaveSnapshot(snapshot: SaveSnapshot) {

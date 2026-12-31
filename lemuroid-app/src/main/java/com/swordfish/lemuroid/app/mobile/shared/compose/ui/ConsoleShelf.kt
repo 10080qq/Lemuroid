@@ -91,7 +91,7 @@ fun ConsoleShelf(
                 ConsoleCanvas(
                     modifier = Modifier.fillMaxSize(),
                     art = ConsoleArt.from(systems[left].metaSystem.name),
-                    scale = 0.70f,
+                    scale = 0.62f,
                     alpha = 0.50f,
                 )
             }
@@ -99,7 +99,7 @@ fun ConsoleShelf(
             Box(
                 modifier =
                     Modifier
-                        .weight(2.4f)
+                        .weight(2.2f)
                         .fillMaxHeight()
                         .skinPanel(26f)
                         .clickable {
@@ -111,7 +111,7 @@ fun ConsoleShelf(
                 ConsoleCanvas(
                     modifier = Modifier.fillMaxSize(),
                     art = art,
-                    scale = 1.60f,
+                    scale = 1.30f,
                     alpha = 1f,
                 )
             }
@@ -127,7 +127,7 @@ fun ConsoleShelf(
                 ConsoleCanvas(
                     modifier = Modifier.fillMaxSize(),
                     art = ConsoleArt.from(systems[right].metaSystem.name),
-                    scale = 0.70f,
+                    scale = 0.62f,
                     alpha = 0.50f,
                 )
             }

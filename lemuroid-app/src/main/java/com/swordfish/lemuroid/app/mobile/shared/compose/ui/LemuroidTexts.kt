@@ -82,7 +82,7 @@ fun LemuroidTexts(
         modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text(
-            text = if (title.length > 5) title.take(5) + "…" else title,
+            text = title,
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall.merge(TitleShadow),
             maxLines = 1,

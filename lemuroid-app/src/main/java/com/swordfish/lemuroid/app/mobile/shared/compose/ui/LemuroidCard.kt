@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.ElevatedCard
@@ -59,7 +58,6 @@ fun LemuroidCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
                     .clip(shape),
         ) {
             image()
@@ -69,7 +67,7 @@ fun LemuroidCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(bottom = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(

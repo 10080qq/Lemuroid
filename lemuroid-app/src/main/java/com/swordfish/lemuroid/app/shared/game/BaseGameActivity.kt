@@ -306,8 +306,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         lifecycleScope.launch {
             val isMelonds = systemCoreConfig.coreID.coreName == CoreID.MELONDS.coreName
             val optionKey = if (isMelonds) "melonds_screen_layout1" else "desmume_screens_layout"
-            val equal = if (isMelonds) "hybrid-top" else "hybrid/top"
-
+            val equal = if (isMelonds) "top-bottom" else "top/bottom"
             val hybrid = equal
 
             val prefKey = CoreVariablesManager.computeSharedPreferenceKey(optionKey, system.id.dbname)

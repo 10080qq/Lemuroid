@@ -1099,7 +1099,7 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("melonds_number_of_screen_layouts", "1"),
-                                    CoreVariable("melonds_screen_layout1", "hybrid-top"),
+                                    CoreVariable("melonds_screen_layout1", "top-bottom"),
                                     CoreVariable("melonds_touch_mode", "Touch"),
                                     CoreVariable("melonds_threaded_renderer", "enabled"),
                                 ),

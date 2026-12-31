@@ -300,19 +300,24 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     private var lastLayoutSwitchTime = 0L
 
-    /** NDS：两个摇杆键（L3/R3）或摇杆推到底，切换「双屏上下等大 / 左右并排等大」。 */
+    /** NDS：两个摇杆键（L3/R3）或摇杆推到底，循环切换四种原生画面布局。 */
     private fun toggleNdsLayout() {
         if (system.id.dbname != "nds") return
         if (systemCoreConfig.coreID.coreName != CoreID.MELONDS.coreName) return
         lifecycleScope.launch {
-            val topBottom = "top-bottom"
-            val leftRight = "left-right"
+            val layouts =
+                listOf(
+                    "top-bottom", // 双屏等大（上下）
+                    "left-right", // 左右并排
+                    "top-only", // 单屏全屏：主屏
+                    "bottom-only", // 单屏全屏：副屏
+                )
 
             val prefKey = CoreVariablesManager.computeSharedPreferenceKey("melonds_screen_layout1", system.id.dbname)
             val prefs = sharedPreferences.get()
-            val current = prefs.getString(prefKey, topBottom) ?: topBottom
-            val next = if (current == leftRight) topBottom else leftRight
-            prefs.edit().putString(prefKey, next).apply()
+            val current = prefs.getString(prefKey, layouts[0]) ?: layouts[0]
+            val nextIndex = (layouts.indexOf(current).coerceAtLeast(0) + 1) % layouts.size
+            prefs.edit().putString(prefKey, layouts[nextIndex]).apply()
             baseGameScreenViewModel.updateCoreVariables()
         }
     }

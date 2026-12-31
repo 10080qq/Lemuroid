@@ -1047,8 +1047,8 @@ data class GameSystem(
                                                 R.string.value_melonds_screen_layout_topbottom,
                                             ),
                                             ExposedSetting.Value(
-                                                "hybrid-bottom",
-                                                R.string.value_melonds_screen_layout_hybridbottom,
+                                                "left-right",
+                                                R.string.value_melonds_screen_layout_leftright,
                                             ),
                                         ),
                                     ),

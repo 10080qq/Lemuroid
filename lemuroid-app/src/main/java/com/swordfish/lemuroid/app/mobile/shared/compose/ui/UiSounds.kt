@@ -103,5 +103,6 @@ object UiSounds {
 
     fun tap() = play(1, 420, 0, 0.30f)          // 每次一个钢琴音，按音列循环
     fun confirm() = play(2, 360, 90, 0.30f)     // 确认弹连续两个音
-    fun launch() = play(3, 320, 70, 0.32f)      // 启动弹连续三个音
+    /** 进游戏不发声：点击音(tap)与确认音(confirm)保留钢琴循环，仅关掉启动音。 */
+    fun launch() = Unit
 }

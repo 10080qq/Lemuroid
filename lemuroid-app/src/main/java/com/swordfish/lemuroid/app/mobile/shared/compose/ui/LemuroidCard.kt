@@ -7,8 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -58,22 +58,23 @@ fun LemuroidCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .height(150.dp)
                     .clip(shape),
         ) {
             image()
         }
-        // 文字底板只包住游戏名 + 模拟器名，采用精绘质感，不再铺满卡片底部
+        // 文字板与卡片同宽：上行游戏名、下行游戏机名，两行固定高度
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier =
                     Modifier
-                        .wrapContentWidth()
+                        .fillMaxWidth()
                         .skinPanel(14f),
             ) {
                 texts()
